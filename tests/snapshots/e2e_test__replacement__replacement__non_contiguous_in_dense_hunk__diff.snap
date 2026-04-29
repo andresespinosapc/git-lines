@@ -1,0 +1,12 @@
+---
+source: tests/e2e_test.rs
+assertion_line: 790
+expression: "f.stager.diff(&[\"file.txt\".to_string()]).unwrap()"
+---
+file.txt:
+  -2:	b
+  -3:	c
+  -4:	d
+  +2:	B_changed
+  +3:	C_changed
+  +4:	D_changed

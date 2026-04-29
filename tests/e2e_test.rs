@@ -769,6 +769,35 @@ mod replacement {
             f.git_diff_cached()
         );
     }
+
+    /// 3.10: Non-Contiguous Replacements in Dense Hunk
+    ///
+    /// Three contiguous lines are all replaced, producing a single dense hunk
+    /// of `-X,-Y,-Z,+X,+Y,+Z`. Stage two of the three replacements (skip the
+    /// middle one) — this requires splitting the dense hunk into two output
+    /// hunks, each carrying one delete+add pair.
+    #[test]
+    fn non_contiguous_in_dense_hunk() {
+        let f = Fixture::new();
+        let initial = "a\nb\nc\nd\ne\n";
+        f.write_file("file.txt", initial);
+        f.stage_file("file.txt");
+        f.commit("initial");
+
+        // Replace b, c, d → all contiguous in one hunk
+        f.write_file("file.txt", "a\nB_changed\nC_changed\nD_changed\ne\n");
+
+        insta::assert_snapshot!(
+            "replacement__non_contiguous_in_dense_hunk__diff",
+            f.stager.diff(&["file.txt".to_string()]).unwrap()
+        );
+        // Stage b→B and d→D, skip c→C
+        f.stager.stage("file.txt:-2,2,-4,4").unwrap();
+        insta::assert_snapshot!(
+            "replacement__non_contiguous_in_dense_hunk__staged",
+            f.git_diff_cached()
+        );
+    }
 }
 
 // =============================================================================

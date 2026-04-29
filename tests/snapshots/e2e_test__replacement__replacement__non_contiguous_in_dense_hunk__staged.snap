@@ -1,0 +1,15 @@
+---
+source: tests/e2e_test.rs
+assertion_line: 796
+expression: f.git_diff_cached()
+---
+diff --git a/file.txt b/file.txt
+index 9405325..add706c 100644
+--- a/file.txt
++++ b/file.txt
+@@ -2 +2 @@ a
+-b
++B_changed
+@@ -4 +4 @@ c
+-d
++D_changed
